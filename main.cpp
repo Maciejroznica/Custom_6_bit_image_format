@@ -1,6 +1,6 @@
 #include <iostream>
 #include "Kwantyzacja.h"
-
+#include <cstring>
 
 //funkcje testowe do szybkiego sprawdzania algorytmow
 //Wczytanie pliku BMP do struktury ImageRGB
@@ -66,7 +66,7 @@ void saveQuantizedToBMP(const QuantizationResult& res, const char* path) {
 }
 
 
-int main() {
+int main(int argc, char* argv[]) {
     SDL_Init(SDL_INIT_VIDEO);
     ImageRGB img = loadBMP("obrazek1.bmp");
     QuantizationResult res = quantize(img, ColorMode::DedicatedColor, true);
