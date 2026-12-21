@@ -92,6 +92,7 @@ bool odczytajPlik6(const char* nazwaPliku, QuantizationResult& obraz, Uint8& try
 
     if (!wejscie ||
         identyfikator[0] != 'D' || identyfikator[1] != 'G' ||
+        szerokoscObrazka == 0 || wysokoscObrazka == 0 ||
         tryb < 1 || tryb > 5 ||
         dithering > 2 ||
         rozmiarDanych != oczekiwanyRozmiar) {
@@ -171,8 +172,9 @@ bool odczytajPlik6(const char* nazwaPliku, QuantizationResult& obraz, Uint8& try
 
     if (tryb == 1) obraz.mode = ColorMode::ImposedColor;
     else if (tryb == 2) obraz.mode = ColorMode::ImposedGrayscale;
+    else if (tryb == 3) obraz.mode = ColorMode::DetectedColor;
     else if (tryb == 4) obraz.mode = ColorMode::DedicatedGrayscale;
-    else obraz.mode = ColorMode::DedicatedColor; // tryb 3 i 5
+    else obraz.mode = ColorMode::DedicatedColor; // tryb 5
 
     return true;
 }

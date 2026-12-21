@@ -196,6 +196,33 @@ namespace {
     }
 }
 
+bool detectPalette(const ImageRGB& image, std::vector<SDL_Color>& palette) {
+    palette.clear();
+    if (image.pixels.empty()) {
+        return false;
+    }
+    palette.reserve(64);
+
+    for (size_t i = 0; i < image.pixels.size(); i++) {
+        SDL_Color px = image.pixels[i];
+        bool exists = false;
+        for (size_t j = 0; j < palette.size(); j++) {
+            if (palette[j].r == px.r && palette[j].g == px.g && palette[j].b == px.b) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            if (palette.size() >= 64) {
+                palette.clear();
+                return false;
+            }
+            palette.push_back({px.r, px.g, px.b, 255});
+        }
+    }
+    return true;
+}
+
 std::vector<SDL_Color> generateDedicatedColorPalette(const ImageRGB& image) {
     std::vector<SDL_Color> workingPixels = image.pixels; //kopia robocza pikseli, aby nie zmieniać oryginału podczas sortowania
     std::vector<SDL_Color> palette;                      //wynikowa paleta 64 kolorów
@@ -386,6 +413,9 @@ std::vector<Uint8> applyFloydSteinbergGray(const ImageRGB& image, const std::vec
 
 QuantizationResult quantize(const ImageRGB& image, ColorMode mode, bool dithering) {
     QuantizationResult result; //struktura wynikowa przekazywana dalej do zapisu pliku
+    if (image.width <= 0 || image.height <= 0 || image.pixels.empty()) {
+        return result;
+    }
     result.width = image.width;
     result.height = image.height;
     result.mode = mode;
@@ -413,6 +443,15 @@ QuantizationResult quantize(const ImageRGB& image, ColorMode mode, bool ditherin
                     result.pixels6bit[idx] = from24Kto6S(image.pixels[idx]);
                 }
             }
+        }
+    }
+    else if (mode == ColorMode::DetectedColor) {
+        if (detectPalette(image, result.palette)) {
+            for (size_t i = 0; i < image.pixels.size(); i++) {
+                result.pixels6bit[i] = findNearestColor(image.pixels[i], result.palette);
+            }
+        } else {
+            return quantize(image, ColorMode::DedicatedColor, dithering);
         }
     }
     else if (mode == ColorMode::DedicatedColor) {
