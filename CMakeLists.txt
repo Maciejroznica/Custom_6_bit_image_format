@@ -8,6 +8,7 @@ find_package(SDL2 REQUIRED)
 add_executable(Custom_6_bit_image_format
         main.cpp
         Kwantyzacja.cpp
+        Kwantyzacja.h
         Pliki.cpp
         Pliki.h
 )
